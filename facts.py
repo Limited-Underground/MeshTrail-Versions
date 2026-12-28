@@ -1,4 +1,5 @@
 """Reads what a MeshTrail project says about itself from its own source code, at one commit."""
+import json
 import re
 import subprocess
 
@@ -11,6 +12,7 @@ BOARDS = {
     "firmware": ("heltec-v4.2", "heltec-v4.3"),
     "gateway": ("heltec-v4.2", "heltec-v4.3", "thinknode-g3"),
 }
+NUMBERS = "versions.json"  # in Trail: the only place these numbers are set
 TARGET = "firmware/targets/heltec_v4_bench/CMakeLists.txt"
 PRIVATE = {"Trail-Server"}  # GitHub cannot check these entries against the source
 COMPANION = "firmware/components/companion/include/opentrail/companion_compatibility.hpp"
@@ -66,6 +68,8 @@ def read(project, repo, ref, board=None):
         }
         if not features or not links["radio"]:
             raise SystemExit("no features or radio versions found")
+    if project in ("firmware", "gateway"):
+        version = json.loads(show(NUMBERS))[project][board.replace("-", "_").replace(".", "_")]
     if project == "gateway":
         said = one(r'"protocol\\":\\"dev-(\d+)\\"',
                    show("firmware/components/gateway/src/gateway_link_dev0.cpp"), "gateway link")
@@ -82,6 +86,7 @@ def read(project, repo, ref, board=None):
             raise SystemExit("no app features found")
         version = one(r'^\s*versionName = "([^"]+)"', show("android/app/build.gradle.kts"), "app version")
     if project == "pc-tool":
+        version = json.loads(show(NUMBERS))["pc_tool"]
         source = show("tools/pc_member/codec.py")
         links["phone"] = {
             "speaks": number(r"^APP_STEP = (\d+)", source, "tool step"),
