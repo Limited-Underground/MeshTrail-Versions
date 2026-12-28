@@ -5,7 +5,7 @@ import subprocess
 
 REPOS = {
     "app": "Trail", "pc-tool": "Trail", "firmware": "Trail", "gateway": "Trail",
-    "server": "Trail-Server", "loader": "Firmware-Loader",
+    "windows-app": "Trail", "server": "Trail-Server", "loader": "Firmware-Loader",
 }
 # Each board has its own entry, also when two boards have the same version.
 BOARDS = {
@@ -17,6 +17,7 @@ TARGET = "firmware/targets/heltec_v4_bench/CMakeLists.txt"
 PRIVATE = {"Trail-Server"}  # GitHub cannot check these entries against the source
 COMPANION = "firmware/components/companion/include/opentrail/companion_compatibility.hpp"
 AIR = "firmware/components/protocol/include/opentrail/air_frame_version.hpp"
+CSHARP = "windows/src/MeshTrail.Core/Protocol/Compatibility.cs"
 KOTLIN = "android/protocol/src/main/kotlin/io/github/nbjelanovic/otprotocol/CompanionCompatibility.kt"
 
 
@@ -92,11 +93,24 @@ def read(project, repo, ref, board=None):
             "speaks": number(r"^APP_STEP = (\d+)", source, "tool step"),
             "oldest": number(r"^OLDEST_DEVICE_STEP = (\d+)", source, "oldest device step"),
         }
+    if project == "windows-app":
+        version = json.loads(show(NUMBERS))["windows_app"]
+        source = show(CSHARP)
+        links["phone"] = {
+            "speaks": number(r"const ushort AppStep = (\d+);", source, "app step"),
+            "oldest": number(r"const ushort OldestDeviceStep = (\d+);", source, "oldest device step"),
+        }
+        body = one(r"(?s)enum Feature\s*\{(.*?)\n    \}", source, "feature list")
+        features = {n: re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+                    for name, n in re.findall(r"^\s*(\w+) = (\d+),", body, re.M)}
+        if not features:
+            raise SystemExit("no app features found")
     if project == "server":
         said = re.findall(r'public const string \w*Protocol = "dev-(\d+)"',
                           show("server/TrailServer.Api/GatewayLink/GatewayLinkHub.cs"))
         if not said:
             raise SystemExit("no gateway link version found")
+        version = json.loads(show("server/TrailServer.Api/wwwroot/version.json"))["version"]
         links["gateway_link"] = {"speaks": max(map(int, said)), "oldest": min(map(int, said))}
     if project == "loader":
         version = one(r"<Version>([^<]+)</Version>", show("Directory.Build.props"), "Loader version")

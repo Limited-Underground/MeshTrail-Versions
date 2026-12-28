@@ -86,6 +86,8 @@ class Checks(unittest.TestCase):
         self.refused(self.change(V42, board), "Update pc-tool first")
         self.now["app"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
         self.now["pc-tool"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
+        self.refused(self.change(V42, board), "Update windows-app first")
+        self.now["windows-app"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
         self.accepted(self.now, self.change(V42, board))
 
     def test_radio_needs_the_other_boards(self):
