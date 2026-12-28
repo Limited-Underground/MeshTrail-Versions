@@ -25,6 +25,10 @@ def number(version):
     return tuple(map(int, match.groups())) if match else None
 
 
+# Kept free for later use. Any text is allowed and nothing is checked.
+SPARE = ("extra_1", "extra_2")
+
+
 def confirmed(entry, what, value):
     return value in entry.get("confirms", {}).get(what, [])
 
@@ -47,6 +51,10 @@ def compare(before, after):
         if old:
             if old["version"] and (number(new["version"]) or (-1,)) < number(old["version"]):
                 problems.append(f"{project}: version goes back from {old['version']} to {new['version']}")
+            older = [k for k, v in new["links"].items() if v.get("oldest", 0) > old["links"].get(k, {}).get("oldest", 0)]
+            was, now = number(old["version"]), number(new["version"])
+            if older and was and now and now[0] <= was[0]:
+                problems.append(f"{project}: {older[0]} drops an older partner, so the major number must go up")
             if datetime.fromisoformat(new["date"]) < datetime.fromisoformat(old["date"]):
                 problems.append(f"{project}: this build is older than the one already reported")
             for bit, name in old.get("features", {}).items():
@@ -97,7 +105,7 @@ def source_problems(entry):
         subprocess.run(["git", "-C", folder, "fetch", "-q", "--depth", "1",
                         f"https://github.com/{entry['source']}", entry["build"]], check=True)
         real = facts.read(entry["project"], folder, entry["build"])
-    said = {k: v for k, v in entry.items() if k != "confirms"}
+    said = {k: v for k, v in entry.items() if k != "confirms" and k not in SPARE}
     real["date"] = said["date"] if datetime.fromisoformat(real["date"]) == datetime.fromisoformat(said["date"]) else real["date"]
     return [f"{entry['project']}: {k} does not match the source code" for k in sorted(set(real) | set(said)) if real.get(k) != said.get(k)]
 

@@ -44,6 +44,13 @@ class Checks(unittest.TestCase):
         self.refused(self.change("app", lambda e: e.update(version=None)), "goes back")
         self.refused(self.change("app", lambda e: e.update(version="1.0")), "not like 1.0.0")
 
+    def test_major_and_spare_fields(self):
+        drops = lambda v: lambda e: (e.update(version=v), e["links"]["phone"].update(speaks=1, oldest=1))
+        self.now["app"]["links"]["phone"] = {"speaks": 1, "oldest": 0}
+        self.refused(self.change("app", drops("1.1.0")), "major number must go up")
+        self.accepted(self.now, self.change("app", drops("2.0.0")))
+        self.accepted(self.now, self.change("app", lambda e: e.update(extra_1="anything")))
+
     def test_older_build(self):
         self.refused(self.change("app", lambda e: e.update(date="2020-01-01T00:00:00Z")), "older")
 

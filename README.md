@@ -16,10 +16,21 @@ After a change is merged in a project:
 
 `python report.py --show` lists what every project has now.
 
+## Version numbers
+
+`major.minor.patch`, for example `1.4.2`:
+
+- **Major** goes up when other parts must be updated too.
+- **Minor** goes up for something new that still works with the others.
+- **Patch** goes up for a fix.
+
+`extra_1` and `extra_2` in each file are kept free for later use. They are not checked.
+
 ## What is refused
 
 - a change to more than one project's file
 - a version that goes back, or a build older than the one already reported
+- support for an older partner dropped without a new major number
 - a link that would stop working: phone and board, board and board, gateway and server
 - a board feature taken away while the app still uses it
 - an entry that does not match the project's source code (public repositories only)

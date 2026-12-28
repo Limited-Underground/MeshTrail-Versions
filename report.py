@@ -10,9 +10,11 @@ import facts
 
 
 def show():
+    print(f"{'Project':9} {'Major':>5} {'Minor':>5} {'Patch':>5}  {'Build':8}  {'Date':10}  {'Extra 1':10} {'Extra 2':10} Links")
     for name, e in check.entries_at(None).items():
+        parts = "".join(f" {n:>5}" for n in check.number(e["version"]) or "---")
         links = ", ".join(f"{k} {v['speaks']}" for k, v in e["links"].items() if "speaks" in v)
-        print(f"{name:9} {e['version'] or 'no number yet':14} build {e['build'][:8]}  {e['date'][:10]}  {links}")
+        print(f"{name:9}{parts}  {e['build'][:8]}  {e['date'][:10]}  {e.get('extra_1') or '-':10} {e.get('extra_2') or '-':10} {links}")
 
 
 def main():
@@ -30,6 +32,8 @@ def main():
     for item in args.confirm:
         what, value = item.split("=")
         confirms[what] = sorted({*confirms.get(what, []), int(value)})
+    for name in check.SPARE:
+        entry[name] = before.get(args.project, {}).get(name)
     if confirms:
         entry["confirms"] = confirms
     path = check.ROOT / "projects" / f"{args.project}.json"

@@ -48,5 +48,7 @@
     "20": "chat_code_proof",
     "21": "server_direct",
     "22": "chat_send_first"
-  }
+  },
+  "extra_1": null,
+  "extra_2": null
 }
