@@ -17,6 +17,8 @@ After a change is merged in a project:
 
 `python report.py --show` lists what every project has now.
 
+Every build that reaches a project's `main` branch is reported, not only releases. Builds that exist only on one computer are not.
+
 ## Version numbers
 
 `major.minor.patch`, for example `1.4.2`:
