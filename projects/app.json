@@ -1,0 +1,37 @@
+{
+  "project": "app",
+  "version": "1.0.0",
+  "source": "Limited-Underground/Trail",
+  "build": "9b79a800b41e5472b11e97040e75e1f89da4e316",
+  "date": "2026-12-28T12:07:38-05:00",
+  "links": {
+    "phone": {
+      "speaks": 1,
+      "oldest": 1
+    }
+  },
+  "features": {
+    "0": "group_messages",
+    "1": "group_locations",
+    "2": "qr_invite_join",
+    "3": "member_leave",
+    "4": "end_forget_group",
+    "5": "direct_messages_pairing",
+    "6": "timed_location_sharing",
+    "7": "public_profile_name",
+    "8": "region_configuration",
+    "9": "factory_reset",
+    "10": "board_gnss",
+    "11": "people_nearby",
+    "12": "start_chat_again",
+    "13": "contacts_only_blocked",
+    "14": "request_location",
+    "15": "group_end_progress",
+    "16": "group_coming",
+    "17": "group_admin",
+    "19": "location_after_end",
+    "20": "code_proof",
+    "21": "server_direct",
+    "22": "send_first"
+  }
+}
