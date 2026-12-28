@@ -53,6 +53,22 @@ class Checks(unittest.TestCase):
         self.accepted(self.now, self.change("app", drops("2.0.0")))
         self.accepted(self.now, self.change("app", lambda e: e.update(extra_1="anything")))
 
+    def test_status(self):
+        self.accepted(self.now, self.change("app", lambda e: e.update(status="test")))
+        self.accepted(self.now, self.change("app", lambda e: e.update(status="release")))
+        self.refused(self.change("app", lambda e: e.update(status="prod")), "status must be one of")
+        self.refused(self.change("app", lambda e: e.pop("status")), "status must be one of")
+        self.refused(self.change("app", lambda e: e.update(version=None, status="release")), "needs a version number")
+
+    def test_new_format_changes_all_but_no_facts(self):
+        before = copy.deepcopy(self.now)
+        for entry in before.values():
+            entry["format"] = check.FORMAT - 1
+        self.accepted(before, self.now)
+        self.now, after = before, copy.deepcopy(self.now)
+        after["app"]["version"] = "1.0.1"
+        self.refused(after, "only one project")
+
     def test_older_build(self):
         self.refused(self.change("app", lambda e: e.update(date="2020-01-01T00:00:00Z")), "older")
 
