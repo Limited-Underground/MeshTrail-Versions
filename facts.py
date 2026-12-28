@@ -6,6 +6,12 @@ REPOS = {
     "app": "Trail", "pc-tool": "Trail", "firmware": "Trail", "gateway": "Trail",
     "server": "Trail-Server", "loader": "Firmware-Loader",
 }
+# Each board has its own entry, also when two boards have the same version.
+BOARDS = {
+    "firmware": ("heltec-v4.2", "heltec-v4.3"),
+    "gateway": ("heltec-v4.2", "heltec-v4.3", "thinknode-g3"),
+}
+TARGET = "firmware/targets/heltec_v4_bench/CMakeLists.txt"
 PRIVATE = {"Trail-Server"}  # GitHub cannot check these entries against the source
 COMPANION = "firmware/components/companion/include/opentrail/companion_compatibility.hpp"
 AIR = "firmware/components/protocol/include/opentrail/air_frame_version.hpp"
@@ -30,11 +36,22 @@ def number(pattern, text, what):
     return int(one(pattern, text, what))
 
 
-def read(project, repo, ref):
+def key(project, board=None):
+    return f"{project}-{board}" if board else project
+
+
+KEYS = {key(p, b): (p, b) for p in REPOS for b in BOARDS.get(p, (None,))}
+
+
+def read(project, repo, ref, board=None):
     commit = git(repo, "rev-parse", f"{ref}^{{commit}}").strip()
     show = lambda path: git(repo, "show", f"{commit}:{path}")
     links, features, version = {}, None, None
 
+    if board:
+        known = one(r"set_property\(CACHE OPENTRAIL_BOARD PROPERTY STRINGS ([^)]+)\)", show(TARGET), "board list").split()
+        if board.replace("-", "_").replace(".", "_") not in known:
+            raise SystemExit(f"{board}: the firmware cannot be built for this board")
     if project in ("firmware", "gateway"):
         source = show(COMPANION)
         links["phone"] = {
@@ -87,6 +104,8 @@ def read(project, repo, ref):
         "date": git(repo, "show", "-s", "--format=%cI", commit).strip(),
         "links": links,
     }
+    if board:
+        entry["board"] = board
     if features is not None:
         entry["features"] = features
     return entry

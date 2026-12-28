@@ -1,0 +1,51 @@
+{
+  "project": "firmware",
+  "version": null,
+  "source": "Limited-Underground/Trail",
+  "build": "6f8c870427031e54b4b0718f5f2359b8ccff12d6",
+  "date": "2026-12-28T12:22:22-05:00",
+  "links": {
+    "phone": {
+      "speaks": 1,
+      "oldest": 1
+    },
+    "radio": {
+      "link_test": 1,
+      "discovery": 1,
+      "pairing": 4,
+      "qr_join": 1,
+      "qr_noise": 1,
+      "introduced_pairs": 1,
+      "f5_rekey": 2,
+      "pair_packet": 1
+    }
+  },
+  "board": "heltec-v4.2",
+  "features": {
+    "0": "group_messages",
+    "1": "group_locations",
+    "2": "qr_group_join",
+    "3": "member_leave",
+    "4": "end_and_forget_group",
+    "5": "direct_messages",
+    "6": "timed_location_sharing",
+    "7": "public_profile",
+    "8": "region_configuration",
+    "9": "factory_reset",
+    "10": "board_gnss",
+    "11": "people_nearby",
+    "12": "chat_again",
+    "13": "contacts_only_and_blocked",
+    "14": "request_location",
+    "15": "group_end_progress",
+    "16": "group_coming",
+    "17": "group_admin",
+    "18": "groups_nearby",
+    "19": "location_after_end",
+    "20": "chat_code_proof",
+    "21": "server_direct",
+    "22": "chat_send_first"
+  },
+  "extra_1": null,
+  "extra_2": null
+}

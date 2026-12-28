@@ -37,15 +37,17 @@ def compare(before, after):
     """What is wrong with `after` (all entries, by project) as a change from `before`."""
     problems = []
     changed = [p for p in sorted(set(before) | set(after)) if before.get(p) != after.get(p)]
-    if len(changed) > 1 and before:
-        problems.append(f"only one project's entry may change at a time, not {', '.join(changed)}")
+    owners = {facts.KEYS.get(k, (k,))[0] for k in changed}
+    if len(owners) > 1 and before:
+        problems.append(f"only one project may change at a time, not {', '.join(sorted(owners))}")
     for project in changed:
         old, new = before.get(project), after.get(project)
         if new is None:
             problems.append(f"{project}: its entry was removed")
             continue
-        if new["project"] != project or project not in facts.REPOS:
-            problems.append(f"{project}: unknown project or wrong file name")
+        kind = new["project"]
+        if facts.KEYS.get(project) != (kind, new.get("board")):
+            problems.append(f"{project}: unknown project or board, or wrong file name")
         if new["version"] is not None and number(new["version"]) is None:
             problems.append(f"{project}: version {new['version']} is not like 1.0.0")
         if old:
@@ -58,13 +60,13 @@ def compare(before, after):
             if datetime.fromisoformat(new["date"]) < datetime.fromisoformat(old["date"]):
                 problems.append(f"{project}: this build is older than the one already reported")
             for bit, name in old.get("features", {}).items():
-                if new.get("features", {}).get(bit) != name and project in ("firmware", "gateway"):
+                if new.get("features", {}).get(bit) != name and kind in RADIO:
                     users = [p for p in ("app",) if bit in after.get(p, {}).get("features", {})]
                     if users:
                         problems.append(f"{project}: feature {bit} ({name}) is gone or changed, but {users[0]} uses it")
     for link, (left, right) in SIDES.items():
-        for a in sorted(left & set(after)):
-            for b in sorted(right & set(after)):
+        for a in sorted(k for k in after if after[k]["project"] in left):
+            for b in sorted(k for k in after if after[k]["project"] in right):
                 x, y = after[a]["links"].get(link), after[b]["links"].get(link)
                 if not x or not y:
                     problems.append(f"{link}: {a if not x else b} does not say what it speaks")
@@ -73,11 +75,10 @@ def compare(before, after):
                     if my["speaks"] < their["oldest"]:
                         problems.append(f"{link}: {other} no longer works with {me} (needs {their['oldest']}, "
                                         f"{me} speaks {my['speaks']}). Update {me} first")
-    # Boards take a radio message only in the exact version they know. The other
-    # project confirms a new version in its own entry before it is reported.
-    for me, other in (RADIO, RADIO[::-1]):
-        if me not in changed or other not in after or me not in after:
-            continue
+    # Boards take a radio message only in the exact version they know. Every other
+    # board has the same version, or confirms the new one in its own entry first.
+    boards = sorted(k for k in after if after[k]["project"] in RADIO)
+    for me, other in ((a, b) for a in boards for b in boards if a != b and a in changed):
         mine, theirs = after[me]["links"]["radio"], after[other]["links"]["radio"]
         for family in sorted(set(mine) | set(theirs)):
             if mine.get(family) != theirs.get(family) and not confirmed(after[other], f"radio.{family}", mine.get(family)):
@@ -104,10 +105,10 @@ def source_problems(entry):
         subprocess.run(["git", "init", "-q", folder], check=True)
         subprocess.run(["git", "-C", folder, "fetch", "-q", "--depth", "1",
                         f"https://github.com/{entry['source']}", entry["build"]], check=True)
-        real = facts.read(entry["project"], folder, entry["build"])
+        real = facts.read(entry["project"], folder, entry["build"], entry.get("board"))
     said = {k: v for k, v in entry.items() if k != "confirms" and k not in SPARE}
     real["date"] = said["date"] if datetime.fromisoformat(real["date"]) == datetime.fromisoformat(said["date"]) else real["date"]
-    return [f"{entry['project']}: {k} does not match the source code" for k in sorted(set(real) | set(said)) if real.get(k) != said.get(k)]
+    return [f"{facts.key(entry['project'], entry.get('board'))}: {k} does not match the source code" for k in sorted(set(real) | set(said)) if real.get(k) != said.get(k)]
 
 
 def main():

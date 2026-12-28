@@ -1,9 +1,9 @@
 {
-  "project": "firmware",
+  "project": "gateway",
   "version": null,
   "source": "Limited-Underground/Trail",
-  "build": "9b79a800b41e5472b11e97040e75e1f89da4e316",
-  "date": "2026-12-28T12:07:38-05:00",
+  "build": "6f8c870427031e54b4b0718f5f2359b8ccff12d6",
+  "date": "2026-12-28T12:22:22-05:00",
   "links": {
     "phone": {
       "speaks": 1,
@@ -18,8 +18,13 @@
       "introduced_pairs": 1,
       "f5_rekey": 2,
       "pair_packet": 1
+    },
+    "gateway_link": {
+      "speaks": 1,
+      "oldest": 0
     }
   },
+  "board": "heltec-v4.3",
   "features": {
     "0": "group_messages",
     "1": "group_locations",

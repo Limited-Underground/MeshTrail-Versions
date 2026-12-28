@@ -6,6 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check
 
+V42, V43, G3 = "firmware-heltec-v4.2", "firmware-heltec-v4.3", "gateway-thinknode-g3"
+
 
 class Checks(unittest.TestCase):
     def setUp(self):
@@ -56,36 +58,46 @@ class Checks(unittest.TestCase):
 
     def test_gateway_link(self):
         after = self.change("server", lambda e: e["links"].update(gateway_link={"speaks": 2, "oldest": 2}))
-        self.refused(after, "Update gateway first")
+        self.refused(after, "Update gateway-thinknode-g3 first")
         self.accepted(self.now, self.change("server", lambda e: e["links"].update(gateway_link={"speaks": 2, "oldest": 1})))
         self.refused(self.change("server", lambda e: e["links"].pop("gateway_link")), "does not say")
 
     def test_phone_link_app_first(self):
         board = lambda e: e["links"].update(phone={"speaks": 2, "oldest": 2})
-        self.refused(self.change("firmware", board), "Update app first")
-        self.refused(self.change("firmware", board), "Update pc-tool first")
+        self.refused(self.change(V42, board), "Update app first")
+        self.refused(self.change(V42, board), "Update pc-tool first")
         self.now["app"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
         self.now["pc-tool"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
-        self.accepted(self.now, self.change("firmware", board))
+        self.accepted(self.now, self.change(V42, board))
 
-    def test_radio_needs_the_other_side(self):
+    def test_radio_needs_the_other_boards(self):
         newer = lambda e: e["links"]["radio"].update(pairing=5)
-        self.refused(self.change("firmware", newer), "gateway must confirm")
+        self.refused(self.change(V42, newer), "gateway-thinknode-g3 must confirm")
+        self.refused(self.change(V42, newer), "firmware-heltec-v4.3 must confirm")
         step = copy.deepcopy(self.now)
-        step["gateway"]["confirms"] = {"radio.pairing": [5]}
+        for key in step:
+            if key.startswith("gateway-"):
+                step[key]["confirms"] = {"radio.pairing": [5]}
         self.accepted(self.now, step)
         self.now = step
-        fresh = self.change("firmware", newer)
-        self.accepted(step, fresh)
-        self.now = fresh
-        fresh["firmware"]["confirms"] = {"radio.pairing": [5]}
-        self.accepted(fresh, self.change("gateway", newer))
+        self.refused(self.change(V42, newer), "firmware-heltec-v4.3 must confirm")
+        both = self.change(V42, newer)
+        newer(both[V43])
+        self.accepted(step, both)
+
+    def test_one_board_on_its_own(self):
+        self.accepted(self.now, self.change(V43, lambda e: e.update(version="1.0.0")))
+        after = self.change(V42, lambda e: None)
+        after[G3]["build"] = "1" * 40
+        self.refused(after, "only one project")
+        after = self.change(V42, lambda e: e.update(board="heltec-v4.3"))
+        self.refused(after, "wrong file name")
 
     def test_feature_in_use(self):
-        self.refused(self.change("firmware", lambda e: e["features"].pop("5")), "app uses it")
-        self.refused(self.change("firmware", lambda e: e["features"].update({"5": "other"})), "app uses it")
+        self.refused(self.change(V42, lambda e: e["features"].pop("5")), "app uses it")
+        self.refused(self.change(V42, lambda e: e["features"].update({"5": "other"})), "app uses it")
         self.now["app"]["features"].pop("5")
-        self.accepted(self.now, self.change("firmware", lambda e: e["features"].pop("5")))
+        self.accepted(self.now, self.change(V42, lambda e: e["features"].pop("5")))
 
 
 if __name__ == "__main__":
