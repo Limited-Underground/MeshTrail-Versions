@@ -12,6 +12,8 @@ V42, V43, G3 = "firmware-heltec-v4.2", "firmware-heltec-v4.3", "gateway-thinknod
 class Checks(unittest.TestCase):
     def setUp(self):
         self.now = check.entries_at(None)
+        for entry in self.now.values():  # the tests do not depend on the real numbers
+            entry.update(version="1.0.0", status="dev")
 
     def change(self, project, edit):
         after = copy.deepcopy(self.now)
@@ -75,11 +77,11 @@ class Checks(unittest.TestCase):
     def test_gateway_link(self):
         after = self.change("server", lambda e: e["links"].update(gateway_link={"speaks": 2, "oldest": 2}))
         self.refused(after, "Update gateway-thinknode-g3 first")
-        self.accepted(self.now, self.change("server", lambda e: e["links"].update(gateway_link={"speaks": 2, "oldest": 1})))
+        self.accepted(self.now, self.change("server", lambda e: (e.update(version="2.0.0"), e["links"].update(gateway_link={"speaks": 2, "oldest": 1}))))
         self.refused(self.change("server", lambda e: e["links"].pop("gateway_link")), "does not say")
 
     def test_phone_link_app_first(self):
-        board = lambda e: e["links"].update(phone={"speaks": 2, "oldest": 2})
+        board = lambda e: (e.update(version="2.0.0"), e["links"].update(phone={"speaks": 2, "oldest": 2}))
         self.refused(self.change(V42, board), "Update app first")
         self.refused(self.change(V42, board), "Update pc-tool first")
         self.now["app"]["links"]["phone"] = {"speaks": 2, "oldest": 1}
