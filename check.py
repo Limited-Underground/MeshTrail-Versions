@@ -26,11 +26,23 @@ def number(version):
 
 
 # Kept free for later use. Any text is allowed and nothing is checked.
-SPARE = ("extra_1", "extra_2")
+SPARE = ("extra_1",)
+# Goes up when a field is added to or taken from every entry. Only then may all
+# entries change together, and nothing in FACTS may.
+FORMAT = 2
+FACTS = ("project", "board", "version", "source", "build", "date", "links", "features", "confirms")
+# What kind of build it is. The label is written after the number; a release has none.
+STATUS = {"dev": "-dev", "test": "-test", "demo": "-demo", "release": ""}
 
 
 def confirmed(entry, what, value):
     return value in entry.get("confirms", {}).get(what, [])
+
+
+def only_new_format(before, after):
+    return set(before) == set(after) and all(
+        after[k].get("format", 1) > before[k].get("format", 1)
+        and all(after[k].get(f) == before[k].get(f) for f in FACTS) for k in after)
 
 
 def compare(before, after):
@@ -38,7 +50,7 @@ def compare(before, after):
     problems = []
     changed = [p for p in sorted(set(before) | set(after)) if before.get(p) != after.get(p)]
     owners = {facts.KEYS.get(k, (k,))[0] for k in changed}
-    if len(owners) > 1 and before:
+    if len(owners) > 1 and before and not only_new_format(before, after):
         problems.append(f"only one project may change at a time, not {', '.join(sorted(owners))}")
     for project in changed:
         old, new = before.get(project), after.get(project)
@@ -50,6 +62,12 @@ def compare(before, after):
             problems.append(f"{project}: unknown project or board, or wrong file name")
         if new["version"] is not None and number(new["version"]) is None:
             problems.append(f"{project}: version {new['version']} is not like 1.0.0")
+        if new.get("format") != FORMAT:
+            problems.append(f"{project}: written in another format, use the current report.py")
+        if new.get("status") not in STATUS:
+            problems.append(f"{project}: status must be one of {', '.join(STATUS)}, not {new.get('status')}")
+        if new.get("status") == "release" and new["version"] is None:
+            problems.append(f"{project}: a release needs a version number")
         if old:
             if old["version"] and (number(new["version"]) or (-1,)) < number(old["version"]):
                 problems.append(f"{project}: version goes back from {old['version']} to {new['version']}")
@@ -106,7 +124,7 @@ def source_problems(entry):
         subprocess.run(["git", "-C", folder, "fetch", "-q", "--depth", "1",
                         f"https://github.com/{entry['source']}", entry["build"]], check=True)
         real = facts.read(entry["project"], folder, entry["build"], entry.get("board"))
-    said = {k: v for k, v in entry.items() if k != "confirms" and k not in SPARE}
+    said = {k: v for k, v in entry.items() if k not in ("confirms", "status", "format", *SPARE)}
     real["date"] = said["date"] if datetime.fromisoformat(real["date"]) == datetime.fromisoformat(said["date"]) else real["date"]
     return [f"{facts.key(entry['project'], entry.get('board'))}: {k} does not match the source code" for k in sorted(set(real) | set(said)) if real.get(k) != said.get(k)]
 

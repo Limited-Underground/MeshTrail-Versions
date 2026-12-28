@@ -27,7 +27,18 @@ Every build that reaches a project's `main` branch is reported, not only release
 - **Minor** goes up for something new that still works with the others.
 - **Patch** goes up for a fix.
 
-`extra_1` and `extra_2` in each file are kept free for later use. They are not checked.
+`status` says what kind of build it is. Only these four are accepted:
+
+| Status | Written as | Meaning |
+|---|---|---|
+| `dev` | `1.4.2-dev` | being worked on |
+| `test` | `1.4.2-test` | ready to try on real boards or by testers |
+| `demo` | `1.4.2-demo` | for showing to people |
+| `release` | `1.4.2` | released |
+
+A new build starts as `dev`. `python report.py <project> <checkout> --status test` changes it.
+
+`extra_1` in each file is kept free for later use. It is not checked.
 
 ## What is refused
 
