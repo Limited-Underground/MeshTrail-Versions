@@ -16,7 +16,7 @@ import facts
 
 ROOT = Path(__file__).resolve().parent
 # The two sides of each link.
-SIDES = {"phone": ({"app", "pc-tool"}, {"firmware", "gateway"}), "gateway_link": ({"gateway"}, {"server"})}
+SIDES = {"phone": ({"app", "pc-tool", "windows-app"}, {"firmware", "gateway"}), "gateway_link": ({"gateway"}, {"server"})}
 RADIO = ("firmware", "gateway")
 
 
@@ -79,7 +79,7 @@ def compare(before, after):
                 problems.append(f"{project}: this build is older than the one already reported")
             for bit, name in old.get("features", {}).items():
                 if new.get("features", {}).get(bit) != name and kind in RADIO:
-                    users = [p for p in ("app",) if bit in after.get(p, {}).get("features", {})]
+                    users = [p for p in ("app", "windows-app") if bit in after.get(p, {}).get("features", {})]
                     if users:
                         problems.append(f"{project}: feature {bit} ({name}) is gone or changed, but {users[0]} uses it")
     for link, (left, right) in SIDES.items():

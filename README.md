@@ -2,7 +2,7 @@
 
 The one place that says which version and build every MeshTrail project is at, and whether they still work together.
 
-- `projects/` has one file each for `app`, `pc-tool` (Windows test app), `server` and `loader`.
+- `projects/` has one file each for `app`, `windows-app`, `pc-tool` (Windows test app), `server` and `loader`.
 - `firmware` and `gateway` have one file per board, also when the versions are the same: Heltec V4.2, Heltec V4.3 and, as a gateway, ThinkNode G3.
 - Each file is read from that project's own source code by a script. Nobody types it.
 - The history of a file is the history of that project's builds.
