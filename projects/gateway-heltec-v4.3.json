@@ -1,9 +1,9 @@
 {
   "project": "gateway",
-  "version": null,
+  "version": "1.0.0",
   "source": "Limited-Underground/Trail",
-  "build": "6f8c870427031e54b4b0718f5f2359b8ccff12d6",
-  "date": "2026-12-28T12:22:22-05:00",
+  "build": "14fbc00b8277737634dc9c196c0484318b568115",
+  "date": "2026-12-28T13:32:39-05:00",
   "links": {
     "phone": {
       "speaks": 1,
