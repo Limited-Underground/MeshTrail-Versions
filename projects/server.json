@@ -1,9 +1,9 @@
 {
   "project": "server",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source": "Limited-Underground/Trail-Server",
-  "build": "8f489fd59e69cadcd33043c0a4b8628e5f718a7d",
-  "date": "2026-12-29T06:41:16-05:00",
+  "build": "b88bced1d29f772946c07c259e0a370a607442f7",
+  "date": "2026-12-29T14:29:44-05:00",
   "links": {
     "gateway_link": {
       "speaks": 1,
