@@ -5,7 +5,7 @@ import subprocess
 
 REPOS = {
     "app": "Trail", "pc-tool": "Trail", "firmware": "Trail", "gateway": "Trail",
-    "windows-app": "Trail", "server": "Trail-Server", "loader": "Firmware-Loader",
+    "windows-app": "Trail", "server": "MeshTrail-Server", "loader": "Firmware-Loader",
 }
 # Each board has its own entry, also when two boards have the same version.
 BOARDS = {
@@ -14,7 +14,7 @@ BOARDS = {
 }
 NUMBERS = "versions.json"  # in Trail: the only place these numbers are set
 TARGET = "firmware/targets/heltec_v4_bench/CMakeLists.txt"
-PRIVATE = {"Trail-Server"}  # GitHub cannot check these entries against the source
+PRIVATE = set()  # GitHub cannot check these entries against the source
 COMPANION = "firmware/components/companion/include/opentrail/companion_compatibility.hpp"
 AIR = "firmware/components/protocol/include/opentrail/air_frame_version.hpp"
 CSHARP = "windows/src/MeshTrail.Core/Protocol/Compatibility.cs"
