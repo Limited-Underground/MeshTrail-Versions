@@ -1,9 +1,9 @@
 {
   "project": "server",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "source": "Limited-Underground/MeshTrail-Server",
-  "build": "f864b5ea916f48e12027fa83e488f0edf2dca65d",
-  "date": "2026-12-30T23:41:25-05:00",
+  "build": "9939f1d2195406351db3eecd6d220444d21daaa8",
+  "date": "2027-01-01T10:17:54-05:00",
   "links": {
     "gateway_link": {
       "speaks": 1,
